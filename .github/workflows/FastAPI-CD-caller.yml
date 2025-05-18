@@ -1,0 +1,25 @@
+name: EntryTracker-CD-caller
+
+on:
+  workflow_dispatch:  # Enables manual trigger from GitHub UI
+    inputs:
+      app_version:
+        description: "app version to deploy"
+        required: false
+        default: latest
+        type: string
+      helm_chart_path:
+        description: "helm chart path to update for deployment"
+        required: true
+
+permissions:
+  contents: write      # Needed to push changes, create releases, etc.
+  actions: write        # Optional, default is read
+  packages: write
+  
+jobs:
+  app_deploy:
+    uses: /Develeap-portfolio/devops-operations/workflows/helm_update.yml@main
+    with:
+      app_version: ${{ inputs.app_version }}
+      helm_chart_path: ${{ inputs.helm_chart_path }}

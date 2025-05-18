@@ -1,0 +1,61 @@
+name: FastAPI-CI-caller
+
+on:
+  push:
+    branches:
+      - "main"
+    paths-ignore:
+      - ".github/workflows/*.yml"
+  pull_request:
+    branches:
+      - "main"
+    paths-ignore:
+      - ".github/workflows/*.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+  packages: write
+
+jobs:
+  ci:
+    uses: /Develeap-portfolio/devops-operations/workflows/python_CI_with_reuseable_action.yml@main
+    with:
+      ecr_registry: ${{ vars.ECR_REGISTRY }}
+      docker_repo: ${{ vars.DOCKER_REPO }}
+      image_name: ${{ vars.IMAGE_NAME }}
+    secrets:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+
+  capture-version:
+    name: "Capture Version Output & Trigger CD"
+    runs-on: ubuntu-latest
+    needs: ci
+    outputs:
+      version: ${{ steps.get.outputs.version }}
+    steps:
+      - name: Extract version
+        id: get
+        run: echo "version=${{ needs.ci.outputs.version }}" >> $GITHUB_OUTPUT
+
+      - name: Fail if version is empty
+        run: |
+          if [ -z "${{ needs.ci.outputs.version }}" ]; then
+            echo "❌ No version returned from CI workflow!"
+            exit 1
+          fi
+
+      - name: Trigger Docker Image CD Workflow
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.ci.outputs.version }}
+          helm_chart_path: https://github.com/Develeap-portfolio/gitOps-chart-repo/applications/FastAPI-helm-chart
+        run: |
+          echo "Triggering CD workflow with version: $VERSION"
+          curl -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            https://api.github.com/repos/Develeap-portfolio/python-app-FastAPI/actions/workflows/FastAPI-CD-caller.yml/dispatches \
+            -d "{\"ref\":\"main\",\"inputs\":{\"helm_chart_path\": \"$VERSION\", \"app_version\":\"$VERSION\"}}"
