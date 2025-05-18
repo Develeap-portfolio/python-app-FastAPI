@@ -19,7 +19,7 @@ permissions:
   
 jobs:
   app_deploy:
-    uses: /Develeap-portfolio/devops-operations/workflows/helm_update.yml@main
+    uses: /Develeap-portfolio/devops-operations/.github/workflows/helm_update.yml@main
     with:
       app_version: ${{ inputs.app_version }}
       helm_chart_path: ${{ inputs.helm_chart_path }}

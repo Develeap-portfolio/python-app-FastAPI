@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   ci:
-    uses: /Develeap-portfolio/devops-operations/workflows/python_CI_with_reuseable_action.yml@main
+    uses: /Develeap-portfolio/devops-operations/.github/workflows/python_CI_with_reuseable_action.yml@main
     with:
       ecr_registry: ${{ vars.ECR_REGISTRY }}
       docker_repo: ${{ vars.DOCKER_REPO }}
