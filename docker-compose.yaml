@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+  app:
+    build: .
+    container_name: fastapi-app
+    environment:
+      REDIS_HOST: redis
+      REDIS_USERNAME: fastapi
+      REDIS_PASSWORD: redispass
+      APP_PORT: 3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - app-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis-db
+    command: >
+      redis-server
+      --aclfile /usr/local/etc/redis/acl.conf
+    volumes:
+      - ./redis-acl.conf:/usr/local/etc/redis/acl.conf
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "-u", "redis://fastapi:redispass@localhost:6379", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app-network
+
+
+networks:
+  app-network:
+    driver: bridge
