@@ -19,7 +19,7 @@ permissions:
   packages: write
 
 jobs:
-  ci:
+  python-ci:
     uses: Develeap-portfolio/devops-operations/.github/workflows/python_CI_with_reuseable_action.yml@main
     with:
       ecr_registry: ${{ vars.ECR_REGISTRY }}
