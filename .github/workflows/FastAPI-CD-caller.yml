@@ -20,3 +20,5 @@ jobs:
     with:
       environment: 'production'
       appUpdates: '{"fastapi-app":"${{ inputs.app_version }}"}'
+    secrets:
+      PAT: ${{ secrets.GITOPS_PAT }}
