@@ -1,10 +1,12 @@
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+
 import redis
 import os
 import json
 import uvicorn
 import logging
+import re
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
 
 app = FastAPI()
 
@@ -28,8 +30,30 @@ r = redis.Redis(
     decode_responses=True
 )
 
-# App version
-APP_VERSION = os.getenv("APP_VERSION", "0.1.0")
+# Load setup.py to get app name and version
+def get_setup_info():
+    try:
+        # Get the path to setup.py in the same directory as main.py
+        setup_path = os.path.join(os.path.dirname(__file__), "setup.py")
+
+        # Read the file as text
+        with open(setup_path, 'r') as f:
+            content = f.read()
+
+        # Use regex to extract name and version
+        name_match = re.search(r'name\s*=\s*["\']([^"\']+)["\']', content)
+        version_match = re.search(r'version\s*=\s*["\']([^"\']+)["\']', content)
+
+        name = name_match.group(1) if name_match else "unknown"
+        version = version_match.group(1) if version_match else "0.0.0"
+
+        return name, version
+    except Exception as e:
+        logger.error(f"Failed to read setup.py: {e}")
+        return "unknown", "0.0.0"
+
+APP_NAME, SETUP_VERSION = get_setup_info()
+APP_VERSION = os.getenv("APP_VERSION", SETUP_VERSION)
 
 # Port to run the app
 APP_PORT = int(os.getenv("APP_PORT", 3000))
@@ -50,7 +74,7 @@ def check_redis():
 
 @app.get("/whoami")
 def whoami():
-    return {"version": APP_VERSION}
+    return {"service": APP_NAME, "version": APP_VERSION}
 
 @app.get("/health")
 def health():

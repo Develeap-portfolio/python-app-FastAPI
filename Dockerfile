@@ -8,7 +8,6 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y build-essential curl
 
 COPY requirements.txt .
-COPY setup.py .
 COPY src/ ./src
 COPY unittests/ ./tests
 
