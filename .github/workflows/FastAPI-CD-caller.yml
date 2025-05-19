@@ -8,9 +8,6 @@ on:
         required: false
         default: latest
         type: string
-      helm_chart_path:
-        description: "helm chart path to update for deployment"
-        required: true
 
 permissions:
   contents: write      # Needed to push changes, create releases, etc.
@@ -22,4 +19,3 @@ jobs:
     uses: Develeap-portfolio/devops-operations/.github/workflows/helm_update.yml@main
     with:
       app_version: ${{ inputs.app_version }}
-      helm_chart_path: ${{ inputs.helm_chart_path }}
