@@ -2,7 +2,7 @@ from setuptools import setup, find_packages
 
 setup(
     name="fastapi_redis_app",
-    version='0.1.3',
+    version='0.1.4',
     packages=find_packages(where="src"),
     package_dir={"": "src"},
     install_requires=[
