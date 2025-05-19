@@ -8,8 +8,6 @@ import re
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-app = FastAPI()
-
 # Logging setup
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("redis-app")
@@ -71,6 +69,14 @@ def check_redis():
     except redis.exceptions.ConnectionError as e:
         logger.error(f"Redis connection error: {e}")
         return False
+
+app = FastAPI(
+    title=APP_NAME,
+    version=APP_VERSION,
+    description="A simple FastAPI application that integrates with Redis for lightweight data storage",
+    docs_url="/docs",
+    redoc_url="/redoc"
+)
 
 @app.get("/whoami")
 def whoami():
