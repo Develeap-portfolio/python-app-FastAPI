@@ -42,7 +42,7 @@ jobs:
 
       - name: Fail if version is empty
         run: |
-          if [ -z "${{ needs.ci.outputs.version }}" ]; then
+          if [ -z "${{ needs.python-ci.outputs.version }}" ]; then
             echo "❌ No version returned from CI workflow!"
             exit 1
           fi
