@@ -38,7 +38,7 @@ jobs:
     steps:
       - name: Extract version
         id: get
-        run: echo "version=${{ needs.ci.outputs.version }}" >> $GITHUB_OUTPUT
+        run: echo "version=${{ needs.python-ci.outputs.version }}" >> $GITHUB_OUTPUT
 
       - name: Fail if version is empty
         run: |
@@ -58,4 +58,4 @@ jobs:
             -H "Accept: application/vnd.github+json" \
             -H "Authorization: Bearer $GITHUB_TOKEN" \
             https://api.github.com/repos/Develeap-portfolio/python-app-FastAPI/actions/workflows/FastAPI-CD-caller.yml/dispatches \
-            -d "{\"ref\":\"main\",\"inputs\":{\"helm_chart_path\": \"$VERSION\", \"app_version\":\"$VERSION\"}}"
+            -d "{\"ref\":\"main\",\"inputs\":{\"app_version\":\"$VERSION\"}}"
