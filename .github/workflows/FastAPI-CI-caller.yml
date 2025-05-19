@@ -5,12 +5,12 @@ on:
     branches:
       - "main"
     paths-ignore:
-      - "/*.yml"
+      - ".github/**"
   pull_request:
     branches:
       - "main"
     paths-ignore:
-      - "/*.yml"
+      - ".github/**"
   workflow_dispatch:
 
 permissions:
