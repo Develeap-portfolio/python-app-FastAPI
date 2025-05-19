@@ -14,9 +14,9 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  actions: read
-  packages: read
+  contents: write
+  actions: write
+  packages: write
 
 jobs:
   python-ci:
