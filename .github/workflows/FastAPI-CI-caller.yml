@@ -13,9 +13,15 @@ on:
       - ".github/**"
   workflow_dispatch:
 
+# Add this condition to prevent duplicate runs
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
   actions: write
+  workflows: write
   packages: write
 
 jobs:
