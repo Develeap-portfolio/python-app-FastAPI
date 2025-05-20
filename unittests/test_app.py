@@ -40,3 +40,28 @@ def test_add_person(mock_set, mock_exists, mock_ping):
     response = client.post("/person/123", json=person)
     assert response.status_code == 200
     assert response.json()["id"] == "123"
+
+@patch("src.main.r.ping", return_value=True)
+@patch("src.main.r.exists", return_value=True)
+@patch("src.main.r.delete", return_value=1)
+def test_delete_person_success(mock_delete, mock_exists, mock_ping):
+    response = client.delete("/person/123")
+    assert response.status_code == 200
+    assert response.json()["id"] == "123"
+    assert response.json()["message"] == "Person deleted successfully"
+    mock_exists.assert_called_once_with("person:123")
+    mock_delete.assert_called_once_with("person:123")
+
+@patch("src.main.r.ping", return_value=True)
+@patch("src.main.r.exists", return_value=False)
+def test_delete_person_not_found(mock_exists, mock_ping):
+    response = client.delete("/person/999")
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Person not found"
+    mock_exists.assert_called_once_with("person:999")
+
+@patch("src.main.check_redis", return_value=False)
+def test_delete_person_redis_unavailable(mock_check):
+    response = client.delete("/person/123")
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Redis not available"

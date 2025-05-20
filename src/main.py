@@ -96,6 +96,26 @@ def get_all_people():
     people = [json.loads(r.get(key)) | {"id": key.split(":")[1]} for key in keys]
     return people
 
+
+@app.delete("/person/{id}")
+def delete_person(id: str):
+    if not check_redis():
+        raise HTTPException(status_code=503, detail="Redis not available")
+
+    key = f"person:{id}"
+
+    # Check if the person exists
+    if not r.exists(key):
+        raise HTTPException(status_code=404, detail="Person not found")
+
+    # Delete the person
+    deleted = r.delete(key)
+
+    if deleted:
+        return {"id": id, "message": "Person deleted successfully"}
+    else:
+        raise HTTPException(status_code=500, detail="Failed to delete person")
+
 @app.post("/person/{id}")
 def add_person(id: str, person: Person):
     if not check_redis():
