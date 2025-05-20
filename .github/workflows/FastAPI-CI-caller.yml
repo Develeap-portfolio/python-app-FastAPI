@@ -47,7 +47,7 @@ jobs:
 
       - name: Fail if version is empty
         run: |
-          if [ -z "${{ needs.python-ci.outputs.version }}" ]; then
+          if [ -z "${{ steps.get.outputs.version }}" ]; then
             echo "❌ No version returned from CI workflow!"
             exit 1
           fi
@@ -55,7 +55,7 @@ jobs:
       - name: Trigger Docker Image CD Workflow
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ needs.ci.outputs.version }}
+          VERSION: ${{ steps.get.outputs.version }}
           helm_chart_path: https://github.com/Develeap-portfolio/gitOps-chart-repo/applications/FastAPI-helm-chart
         run: |
           echo "Triggering CD workflow with version: $VERSION"
