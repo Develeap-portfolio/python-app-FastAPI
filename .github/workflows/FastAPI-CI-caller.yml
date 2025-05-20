@@ -21,7 +21,6 @@ concurrency:
 permissions:
   contents: write
   actions: write
-  workflows: write
   packages: write
 
 jobs:
