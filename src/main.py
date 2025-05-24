@@ -6,6 +6,7 @@ import uvicorn
 import logging
 import re
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 # Logging setup
@@ -76,6 +77,23 @@ app = FastAPI(
     description="A simple FastAPI application that integrates with Redis for lightweight data storage",
     docs_url="/docs",
     redoc_url="/redoc"
+)
+
+# Configure CORS
+origins = [
+    "http://localhost",
+    "http://localhost:8080",
+    "http://localhost:3000",
+    "https://talcrmapp.servehttp.com",
+    # Add any other origins you need to support
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 @app.get("/whoami")
